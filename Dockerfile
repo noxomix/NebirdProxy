@@ -1,7 +1,7 @@
-# ---- gost Binary aus offiziellem Image holen ----
+# ---- Fetch gost binary from official image ----
 FROM ginuerzh/gost:latest AS gost-src
 
-# ---- netbird Binary aus offiziellem Image holen ----
+# ---- Fetch netbird binary from official image ----
 FROM netbirdio/netbird:latest AS netbird-src
 
 # ---- final image ----
@@ -11,12 +11,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates curl iproute2 iputils-ping netcat-openbsd \
  && rm -rf /var/lib/apt/lists/*
 
-# kompletten FS vom gost-Image reinziehen (landet unter /gostsrc)
+# Copy complete filesystem from gost image (lands under /gostsrc)
 COPY --from=gost-src / /gostsrc
-# netbird-Binary direkt kopieren (dort liegt es zuverlässig)
+# Copy netbird binary directly (reliably located there)
 COPY --from=netbird-src /usr/local/bin/netbird /usr/local/bin/netbird
 
-# gost-Binary an einen bekannten Pfad installieren (versucht 3 gängige Orte)
+# Install gost binary to a known path (tries 3 common locations)
 RUN set -eux; \
     for p in /gostsrc/usr/local/bin/gost /gostsrc/usr/bin/gost /gostsrc/bin/gost; do \
       if [ -f "$p" ]; then install -m 0755 "$p" /usr/local/bin/gost; break; fi; \
